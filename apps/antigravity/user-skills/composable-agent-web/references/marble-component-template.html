@@ -1,0 +1,120 @@
+<!--
+  marble-component-template.html
+  Example of a self-contained, drop-in "marble" component:
+  - Semantic wrapper (<article>)
+  - Explicit data-component & data-entity hooks
+  - Machine-readable data-* attributes for LLM/scraper extraction
+  - <dl>/<dt>/<dd> for key-value specs, <time datetime="..."> for dates, <ul> for tags
+  - Flat, low-specificity CSS referencing only tokens.css variables
+-->
+
+<article
+  data-component="project-card"
+  data-entity="project"
+  data-status="production"
+  data-role="lead-architect"
+  data-stack="typescript,web-components,css-tokens"
+  data-repo="https://github.com/example/composable-ui"
+>
+  <header data-part="header">
+    <h3 data-part="title">Composable UI Kit</h3>
+    <time data-part="date" datetime="2026-03">Mar 2026</time>
+  </header>
+
+  <p data-part="summary">
+    Zero-dependency UI primitives engineered for drop-in portability and
+    machine-readable DOM extraction.
+  </p>
+
+  <dl data-part="specs">
+    <dt>Role</dt>
+    <dd>Lead Architect</dd>
+    <dt>Status</dt>
+    <dd>Production</dd>
+  </dl>
+
+  <ul data-part="stack" aria-label="Technology stack">
+    <li data-component="badge">TypeScript</li>
+    <li data-component="badge">Web Components</li>
+    <li data-component="badge">CSS Tokens</li>
+  </ul>
+
+  <footer data-part="actions">
+    <a
+      href="https://github.com/example/composable-ui"
+      aria-label="View Composable UI Kit source repository on GitHub"
+    >
+      Source Code
+    </a>
+  </footer>
+</article>
+
+<style>
+  /* Flat, low-specificity component styles (no page prefixes, no magic numbers) */
+  [data-component="project-card"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-6);
+    background: var(--card-bg, var(--color-surface));
+    color: var(--color-text);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow var(--duration-fast) var(--ease-standard);
+  }
+
+  [data-component="project-card"]:hover {
+    box-shadow: var(--shadow-md);
+  }
+
+  /* Variant via attribute—never via a page-specific selector */
+  [data-component="project-card"][data-variant="compact"] {
+    padding: var(--space-4);
+    gap: var(--space-2);
+  }
+
+  [data-component="project-card"] [data-part="header"] {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+
+  [data-component="project-card"] [data-part="title"] {
+    margin: 0;
+    font-size: var(--text-xl);
+    line-height: var(--leading-tight);
+  }
+
+  [data-component="project-card"] [data-part="date"] {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  [data-component="project-card"] [data-part="specs"] {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-1) var(--space-4);
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+
+  [data-component="project-card"] [data-part="specs"] dt {
+    color: var(--color-text-muted);
+    font-weight: 600;
+  }
+
+  [data-component="project-card"] [data-part="specs"] dd {
+    margin: 0;
+  }
+
+  [data-component="project-card"] [data-part="stack"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+</style>

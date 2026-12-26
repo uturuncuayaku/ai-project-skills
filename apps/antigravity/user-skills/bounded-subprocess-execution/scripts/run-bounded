@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# run-bounded: Fail-fast subprocess wrapper for headless agents.
+# Usage: run-bounded [-t timeout_sec] [-k grace_sec] -- <command> [args...]
+
+set -uo pipefail
+
+TIMEOUT=30
+GRACE=5
+
+usage() {
+  echo "Usage: run-bounded [-t timeout_sec] [-k grace_sec] -- <command> [args...]" >&2
+  exit 2
+}
+
+while getopts ":t:k:h" opt; do
+  case "$opt" in
+    t) TIMEOUT="$OPTARG" ;;
+    k) GRACE="$OPTARG" ;;
+    h|*) usage ;;
+  esac
+done
+shift $((OPTIND - 1))
+
+[[ $# -eq 0 ]] && usage
+[[ "$1" == "--" ]] && shift
+[[ $# -eq 0 ]] && usage
+
+# Resolve GNU timeout (Linux) or gtimeout (macOS)
+if command -v timeout >/dev/null 2>&1; then
+  TIMEOUT_BIN="timeout"
+elif command -v gtimeout >/dev/null 2>&1; then
+  TIMEOUT_BIN="gtimeout"
+else
+  echo "[RUN-BOUNDED] Error: GNU 'timeout' (or 'gtimeout' on macOS) is required." >&2
+  exit 127
+fi
+
+# Capture stderr to a temp file rather than a process substitution (tee)
+# to avoid spawning a background subshell that could leak/hold FDs open.
+ERR_FILE="$(mktemp)"
+trap 'rm -f "$ERR_FILE"' EXIT
+
+# Enforce non-interactive, fail-fast contracts
+export GIT_TERMINAL_PROMPT=0
+export GIT_NO_LAZY_FETCH=1
+export GIT_HTTP_LOW_SPEED_LIMIT=1000
+export GIT_HTTP_LOW_SPEED_TIME=15
+export CI=true
+export DEBIAN_FRONTEND=noninteractive
+export PAGER=cat
+
+# GNU timeout puts the child in its own process group by default (no --foreground),
+# sending SIGTERM to the entire group at TIMEOUT and SIGKILL at TIMEOUT + GRACE.
+"$TIMEOUT_BIN" --kill-after="${GRACE}s" "${TIMEOUT}s" "$@" < /dev/null 2>"$ERR_FILE"
+RC=$?
+
+if [[ "$RC" -eq 124 || "$RC" -eq 137 ]]; then
+  STAGE="SIGTERM (graceful)"
+  [[ "$RC" -eq 137 ]] && STAGE="SIGKILL (forced after ${GRACE}s grace)"
+  echo "" >&2
+  echo "[RUN-BOUNDED] TIMEOUT after ${TIMEOUT}s — terminated via ${STAGE} (exit ${RC})." >&2
+  echo "[RUN-BOUNDED] Command: $*" >&2
+  echo "[RUN-BOUNDED] Last 30 lines of stderr:" >&2
+  tail -n 30 "$ERR_FILE" >&2
+else
+  cat "$ERR_FILE" >&2
+fi
+
+exit "$RC"
