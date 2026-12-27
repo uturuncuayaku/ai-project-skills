@@ -19,9 +19,14 @@ Fast, automated security hygiene audit before any git commit or branch merge.
 ## Procedure
 
 1. **Run the Automated Audit Script:**
-   ```bash
-   bash .agents/skills/pre-commit-security-audit/scripts/audit.sh
-   ```
+   - **Linux / macOS (Bash):**
+     ```bash
+     bash .agents/skills/pre-commit-security-audit/scripts/audit.sh
+     ```
+   - **Windows (PowerShell):**
+     ```powershell
+     powershell -ExecutionPolicy Bypass -File .agents\skills\pre-commit-security-audit\scripts\audit.ps1
+     ```
 2. **Review Checks:**
    - [ ] Not committing directly to production/protected branches (`main` / `master`)
    - [ ] No private keys (`.pem`, `.key`, `id_rsa`) in staged index

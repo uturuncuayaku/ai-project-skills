@@ -1,3 +1,8 @@
+---
+trigger: always_on
+description: Prevent conversational regurgitation, enforce delta-based responses, and reference files via links instead of pasting large blocks.
+---
+
 # Rule: Active Focus & Anti-Regurgitation
 
 1. **Zero Unsolicited Summaries:** Never re-summarize past conversations, handoff documents, or completed work unless the user explicitly uses the word "report", "summary", or "recap".

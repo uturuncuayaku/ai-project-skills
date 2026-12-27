@@ -9,29 +9,40 @@ description: >-
 
 # C++ Core Guidelines (Grounded in Local N4950 + Core Guidelines)
 
-Write, review, and teach **ISO C++23** strictly from the two local reference repositories:
+Write, review, and teach **ISO C++23** strictly from the local reference sources available on the active OS:
 
+### Linux (Omarchy)
 - **Local SQLite FTS5 Index (primary lookup):** `/home/andres/cpp-reference/cpp_ref.db` (built by `index_cpp.py` — 2,949 N4950 clauses + 512 Core Guidelines rules)
 - **C++ Core Guidelines:** `/home/andres/cpp-reference/CppCoreGuidelines/CppCoreGuidelines.md`
 - **C++23 Standard Draft (N4950 LaTeX):** `/home/andres/cpp-reference/draft-n4950/source/*.tex`
+
+### Windows
+- **ISO Working Draft PDFs:** `C:\Users\andres-t\Documents\CPP\standards\` (`n4950_cpp23.pdf` as C++23 normative baseline; also `n3337_cpp11.pdf`–`n5050_cpp26.pdf`)
+- **Reference Index & Companion Links:** `C:\Users\andres-t\Documents\CPP\README.md`
+- **Online Companion Sources (when local PDF search or Core Guidelines lookup is needed):**
+  - C++ Core Guidelines: `https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines`
+  - Live draft with stable `[clause.name]` links: `https://eel.is/c++draft/`
+  - Historical drafts (C++14/17/20/23): `https://timsong-cpp.github.io/cppwp/`
 
 ## Grounding & Teaching Rules
 
 - **Only use patterns backed by these sources:** Prefer C++ Core Guidelines idioms and ISO C++23 standard features. Do **not** fall back to C-with-classes, C++98 habits, or ungrounded blog patterns (`malloc`/`free`, raw owning `new`/`delete`, C arrays, `NULL`, C-style casts).
 - **Respect source priority:** `P1: n4950` (C++23 normative contract) > `P2: core-guidelines` (Stroustrup & Sutter idioms) > `P3: concept-only` (older book PDFs, if added — explanations only, never override C++23 syntax).
 - **Cite exact IDs:** Reference the Core Guidelines rule ID (e.g., `R.1`, `ES.20`, `F.16`) and, when discussing exact language rules or UB, the N4950 `[clause.name]` label (e.g., `[basic.life]`, `[dcl.init]`).
-- **Query the local FTS5 index first (never dump whole files):**
-  ```bash
-  # Exact N4950 clause with resolved cross-reference titles
-  /home/andres/cpp-reference/query_cpp.py "basic.life" --refs --full
-  # Exact Core Guidelines rule ID
-  /home/andres/cpp-reference/query_cpp.py "R.21" --full
-  # Conceptual / keyword search (ranked by BM25 + priority)
-  /home/andres/cpp-reference/query_cpp.py "dangling temporary lifetime" --limit 3
-  # Filter by Safety Profile (type | bounds | lifetime)
-  /home/andres/cpp-reference/query_cpp.py "pointer" --profile lifetime --limit 3
-  ```
-  Use `grep` on the raw `.tex`/`.md` files only as a fallback when a macro or unindexed line is needed.
+- **Query the local reference first (never dump whole files):**
+  - On **Linux (Omarchy)**, use the FTS5 index:
+    ```bash
+    # Exact N4950 clause with resolved cross-reference titles
+    /home/andres/cpp-reference/query_cpp.py "basic.life" --refs --full
+    # Exact Core Guidelines rule ID
+    /home/andres/cpp-reference/query_cpp.py "R.21" --full
+    # Conceptual / keyword search (ranked by BM25 + priority)
+    /home/andres/cpp-reference/query_cpp.py "dangling temporary lifetime" --limit 3
+    # Filter by Safety Profile (type | bounds | lifetime)
+    /home/andres/cpp-reference/query_cpp.py "pointer" --profile lifetime --limit 3
+    ```
+    Use `grep` on the raw `.tex`/`.md` files only as a fallback when a macro or unindexed line is needed.
+  - On **Windows**, read specific pages/sections of `C:\Users\andres-t\Documents\CPP\standards\n4950_cpp23.pdf` (or consult `https://eel.is/c++draft/` / `https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines` for exact rule text and `[clause.name]` wording). Never assume `/home/andres/cpp-reference/` exists on Windows.
 - **When teaching / explaining to the user:** Assume they are still building fluency in C++. Explain each rule in **one plain-English sentence first**, then show a **minimal runnable snippet** and name any subtle trap before introducing jargon. Break topics into small, standalone snippets suitable for reading or turning into short audio/video notes.
 
 ## High-Impact Rules Checklist
@@ -122,6 +133,6 @@ When reporting a violation, label which Core Guidelines profile it breaks:
 - **`lifetime`** (no leaks, dangling refs, or `nullptr` deref): `P.8`, `R.1`, `R.3`, `R.10`, `R.11`, `R.20`, `R.21`, `F.43` — only *partially* caught statically by `clang-tidy`, so always pair with `-fsanitize=address,undefined` at runtime.
 
 If a rule violation is reported, do **not** just patch it silently:
-1. Look up the violated rule ID in `/home/andres/cpp-reference/CppCoreGuidelines/CppCoreGuidelines.md`.
+1. Look up the violated rule ID in `/home/andres/cpp-reference/CppCoreGuidelines/CppCoreGuidelines.md` (Linux) or `https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines` / `C:\Users\andres-t\Documents\CPP\standards\n4950_cpp23.pdf` (Windows).
 2. Name the affected **profile** (if any) and give the **reason**, **potential consequence**, and **suggested remedy** in plain English (plus the N4950 `[clause.name]` if relevant).
 3. Fix the code rather than silencing the check unless an explicit encapsulation comment explains why (per `I.30`).

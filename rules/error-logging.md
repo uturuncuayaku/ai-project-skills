@@ -1,3 +1,8 @@
+---
+trigger: always_on
+description: Always record unexpected build, runtime, and dependency errors in ERRORS_AND_TROUBLESHOOTING.md.
+---
+
 # Error Logging Rule
 
 Whenever any build failure, unexpected runtime error, peer dependency resolution error, or undocumented library issue occurs and is resolved:

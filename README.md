@@ -73,11 +73,18 @@ If skills live on a side-branch (e.g., `agent-skills`), you hit immediate fricti
 
 ## 🚀 How to Install into Any Project
 
-Run the installer script pointing to your target project:
+Run the installer script for your OS pointing to your target project:
 
+**Linux / macOS (Bash):**
 ```bash
 ./scripts/install-to-project.sh /path/to/my-project
 ```
+
+**Windows (PowerShell):**
+```powershell
+.\scripts\install-to-project.ps1 -TargetDir "C:\path\to\my-project"
+```
+*(Preserves existing project-specific files in `.agents\skills\` and `.agents\rules\` by default; pass `-Force` to overwrite.)*
 
 This safely creates:
 ```
